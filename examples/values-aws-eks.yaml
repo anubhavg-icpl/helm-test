@@ -13,9 +13,11 @@ resources:
   limits:
     cpu: 200m
     memory: 256Mi
+    ephemeral-storage: 2Gi
   requests:
     cpu: 100m
     memory: 128Mi
+    ephemeral-storage: 256Mi
 
 # Enable autoscaling
 autoscaling:
@@ -97,9 +99,14 @@ readinessProbe:
 
 startupProbe:
   enabled: true
-  httpGet:
-    path: /
-    port: http
-  failureThreshold: 30
+  spec:
+    httpGet:
+      path: /
+      port: http
+    initialDelaySeconds: 0
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 30
+    successThreshold: 1
 
 terminationGracePeriodSeconds: 60

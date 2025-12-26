@@ -41,6 +41,8 @@ podSecurityContext:
   runAsUser: 101
   runAsGroup: 101
   fsGroup: 101
+  seccompProfile:
+    type: RuntimeDefault
 
 # -- Container security context
 securityContext:
@@ -49,6 +51,8 @@ securityContext:
   capabilities:
     drop:
       - ALL
+  seccompProfile:
+    type: RuntimeDefault
 
 service:
   # -- Service type (ClusterIP, NodePort, LoadBalancer)
@@ -59,6 +63,10 @@ service:
   targetPort: 8080
   # -- Node port (only used if type is NodePort)
   nodePort: ""
+  # -- Service annotations (e.g., for cloud load balancers)
+  annotations: {}
+    # service.beta.kubernetes.io/aws-load-balancer-type: "nlb"
+    # service.beta.kubernetes.io/azure-load-balancer-internal: "true"
 
 ingress:
   # -- Enable ingress
@@ -86,9 +94,11 @@ resources:
   limits:
     cpu: 100m
     memory: 128Mi
+    ephemeral-storage: 1Gi
   requests:
     cpu: 50m
     memory: 64Mi
+    ephemeral-storage: 100Mi
 
 # -- Liveness probe configuration
 livenessProbe:
@@ -114,15 +124,18 @@ readinessProbe:
 
 # -- Startup probe configuration (for slow starting containers)
 startupProbe:
+  # -- Enable startup probe
   enabled: false
-  httpGet:
-    path: /
-    port: http
-  initialDelaySeconds: 0
-  periodSeconds: 10
-  timeoutSeconds: 5
-  failureThreshold: 30
-  successThreshold: 1
+  # -- Startup probe spec (uses same format as livenessProbe/readinessProbe)
+  spec:
+    httpGet:
+      path: /
+      port: http
+    initialDelaySeconds: 0
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 30
+    successThreshold: 1
 
 autoscaling:
   # -- Enable HPA
@@ -218,11 +231,22 @@ config:
 
 # -- Network policy configuration
 networkPolicy:
-  # -- Enable network policy
-  enabled: false
-  # -- Ingress rules
+  # -- Enable network policy (recommended for production)
+  enabled: true
+  # -- Allow traffic from ingress controller namespace
+  allowIngressController: true
+  # -- Ingress controller namespace selector labels
+  ingressControllerNamespaceSelector:
+    kubernetes.io/metadata.name: ingress-nginx
+  # -- Allow traffic from pods in the same namespace
+  allowSameNamespace: true
+  # -- Pod selector for same namespace traffic (empty = all pods)
+  sameNamespacePodSelector: {}
+  # -- Allow egress to external networks (outside cluster)
+  allowExternalEgress: false
+  # -- Additional custom ingress rules
   ingress: []
-  # -- Egress rules
+  # -- Additional custom egress rules
   egress: []
 
 # -- Pod disruption budget

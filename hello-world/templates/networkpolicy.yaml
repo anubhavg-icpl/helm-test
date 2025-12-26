@@ -14,25 +14,35 @@ spec:
     - Ingress
     - Egress
   ingress:
+    {{- if .Values.networkPolicy.allowIngressController }}
     # Allow traffic from ingress controllers
     - from:
         - namespaceSelector:
             matchLabels:
-              kubernetes.io/metadata.name: ingress-nginx
+              {{- toYaml .Values.networkPolicy.ingressControllerNamespaceSelector | nindent 14 }}
       ports:
         - protocol: TCP
           port: {{ .Values.service.targetPort }}
+    {{- end }}
+    {{- if .Values.networkPolicy.allowSameNamespace }}
     # Allow traffic from same namespace
     - from:
-        - podSelector: {}
+        - podSelector:
+            matchLabels:
+              {{- if .Values.networkPolicy.sameNamespacePodSelector }}
+              {{- toYaml .Values.networkPolicy.sameNamespacePodSelector | nindent 14 }}
+              {{- else }}
+              {}
+              {{- end }}
       ports:
         - protocol: TCP
           port: {{ .Values.service.targetPort }}
+    {{- end }}
     {{- with .Values.networkPolicy.ingress }}
     {{- toYaml . | nindent 4 }}
     {{- end }}
   egress:
-    # Allow DNS
+    # Allow DNS (required for most applications)
     - to:
         - namespaceSelector: {}
       ports:
@@ -40,6 +50,16 @@ spec:
           port: 53
         - protocol: TCP
           port: 53
+    {{- if .Values.networkPolicy.allowExternalEgress }}
+    # Allow egress to external networks (configure with caution)
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 10.0.0.0/8
+              - 172.16.0.0/12
+              - 192.168.0.0/16
+    {{- end }}
     {{- with .Values.networkPolicy.egress }}
     {{- toYaml . | nindent 4 }}
     {{- end }}

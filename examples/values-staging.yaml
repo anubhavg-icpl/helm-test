@@ -13,9 +13,11 @@ resources:
   limits:
     cpu: 150m
     memory: 192Mi
+    ephemeral-storage: 1Gi
   requests:
     cpu: 75m
     memory: 96Mi
+    ephemeral-storage: 128Mi
 
 # Enable autoscaling with conservative limits
 autoscaling:
@@ -81,11 +83,14 @@ readinessProbe:
 
 startupProbe:
   enabled: true
-  httpGet:
-    path: /
-    port: http
-  initialDelaySeconds: 0
-  periodSeconds: 10
-  failureThreshold: 20
+  spec:
+    httpGet:
+      path: /
+      port: http
+    initialDelaySeconds: 0
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 20
+    successThreshold: 1
 
 terminationGracePeriodSeconds: 30

@@ -1,5 +1,5 @@
 # Patterns to ignore when building packages.
-.DS_Store
+# VCS
 .git/
 .gitignore
 .bzr/
@@ -7,6 +7,12 @@
 .hg/
 .hgignore
 .svn/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor/IDE
 *.swp
 *.bak
 *.tmp
@@ -16,5 +22,22 @@
 .idea/
 *.tmproj
 .vscode/
+
+# Build artifacts
 *.log
 *.tgz
+*.tar.gz
+
+# Testing
+tests/
+ci/
+.github/
+
+# Documentation (only if you want to exclude)
+# README.md
+# CHANGELOG.md
+
+# Development files
+Makefile
+Dockerfile
+docker-compose*.yaml
