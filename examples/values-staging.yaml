@@ -1,0 +1,91 @@
+# Staging values for hello-world Helm chart
+# Usage: helm install hello-world ./hello-world -f examples/values-staging.yaml
+
+replicaCount: 2
+
+image:
+  repository: nginx
+  pullPolicy: IfNotPresent
+  tag: "alpine"
+
+# Moderate resources for staging
+resources:
+  limits:
+    cpu: 150m
+    memory: 192Mi
+  requests:
+    cpu: 75m
+    memory: 96Mi
+
+# Enable autoscaling with conservative limits
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 75
+
+# Enable PDB for staging
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+
+# Soft anti-affinity for staging
+podAntiAffinity:
+  enabled: true
+  type: soft
+
+# Enable network policy
+networkPolicy:
+  enabled: true
+
+# ClusterIP with ingress
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+
+# Ingress for staging
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+  hosts:
+    - host: staging.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: hello-world-staging-tls
+      hosts:
+        - staging.example.com
+
+# Standard probes
+livenessProbe:
+  httpGet:
+    path: /health
+    port: http
+  initialDelaySeconds: 10
+  periodSeconds: 15
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+readinessProbe:
+  httpGet:
+    path: /
+    port: http
+  initialDelaySeconds: 5
+  periodSeconds: 5
+  timeoutSeconds: 3
+  failureThreshold: 3
+
+startupProbe:
+  enabled: true
+  httpGet:
+    path: /
+    port: http
+  initialDelaySeconds: 0
+  periodSeconds: 10
+  failureThreshold: 20
+
+terminationGracePeriodSeconds: 30

@@ -1,0 +1,115 @@
+# Minikube values for hello-world Helm chart
+# Usage: helm install hello-world ./hello-world -f examples/values-minikube.yaml
+
+replicaCount: 1
+
+image:
+  repository: nginx
+  pullPolicy: IfNotPresent
+  tag: "alpine"
+
+# Minimal resources for minikube
+resources:
+  limits:
+    cpu: 100m
+    memory: 128Mi
+  requests:
+    cpu: 50m
+    memory: 64Mi
+
+# Disable autoscaling
+autoscaling:
+  enabled: false
+
+# Disable PDB
+podDisruptionBudget:
+  enabled: false
+
+# Disable anti-affinity (single node)
+podAntiAffinity:
+  enabled: false
+
+# Disable network policy
+networkPolicy:
+  enabled: false
+
+# NodePort for minikube access
+service:
+  type: NodePort
+  port: 80
+  targetPort: 8080
+  nodePort: 30080
+
+# Optional: Enable ingress if minikube ingress addon is enabled
+# minikube addons enable ingress
+ingress:
+  enabled: false
+  # Uncomment below if using minikube ingress
+  # enabled: true
+  # className: nginx
+  # hosts:
+  #   - host: hello-world.local
+  #     paths:
+  #       - path: /
+  #         pathType: Prefix
+
+# Faster probes for local development
+livenessProbe:
+  httpGet:
+    path: /
+    port: http
+  initialDelaySeconds: 5
+  periodSeconds: 10
+  timeoutSeconds: 3
+  failureThreshold: 3
+
+readinessProbe:
+  httpGet:
+    path: /
+    port: http
+  initialDelaySeconds: 3
+  periodSeconds: 5
+  timeoutSeconds: 2
+  failureThreshold: 3
+
+startupProbe:
+  enabled: false
+
+terminationGracePeriodSeconds: 15
+
+# Custom HTML for local testing
+config:
+  enabled: true
+  indexHtml: |
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <title>Hello Minikube</title>
+        <style>
+            body {
+                font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                min-height: 100vh;
+                margin: 0;
+                background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+                color: white;
+            }
+            .container {
+                text-align: center;
+                padding: 40px;
+                background: rgba(255,255,255,0.1);
+                border-radius: 20px;
+            }
+            h1 { font-size: 3em; margin-bottom: 10px; }
+            p { font-size: 1.2em; opacity: 0.9; }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <h1>Hello Minikube!</h1>
+            <p>Running on Minikube</p>
+        </div>
+    </body>
+    </html>

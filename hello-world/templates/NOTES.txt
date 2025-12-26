@@ -1,0 +1,74 @@
+
+================================================================================
+  Hello World Helm Chart Deployed Successfully!
+================================================================================
+
+Release: {{ .Release.Name }}
+Namespace: {{ .Release.Namespace }}
+Chart: {{ .Chart.Name }}-{{ .Chart.Version }}
+App Version: {{ .Chart.AppVersion }}
+
+--------------------------------------------------------------------------------
+  ACCESS YOUR APPLICATION
+--------------------------------------------------------------------------------
+
+{{- if .Values.ingress.enabled }}
+The application is accessible via Ingress:
+{{- range $host := .Values.ingress.hosts }}
+  {{- range .paths }}
+  http{{ if $.Values.ingress.tls }}s{{ end }}://{{ $host.host }}{{ .path }}
+  {{- end }}
+{{- end }}
+{{- else if contains "NodePort" .Values.service.type }}
+Get the application URL by running:
+  export NODE_PORT=$(kubectl get --namespace {{ .Release.Namespace }} -o jsonpath="{.spec.ports[0].nodePort}" services {{ include "hello-world.fullname" . }})
+  export NODE_IP=$(kubectl get nodes --namespace {{ .Release.Namespace }} -o jsonpath="{.items[0].status.addresses[0].address}")
+  echo http://$NODE_IP:$NODE_PORT
+{{- else if contains "LoadBalancer" .Values.service.type }}
+Get the application URL by running:
+  NOTE: It may take a few minutes for the LoadBalancer IP to be available.
+  Watch the status: kubectl get --namespace {{ .Release.Namespace }} svc -w {{ include "hello-world.fullname" . }}
+
+  export SERVICE_IP=$(kubectl get svc --namespace {{ .Release.Namespace }} {{ include "hello-world.fullname" . }} --template "{{"{{ range (index .status.loadBalancer.ingress 0) }}{{.}}{{ end }}"}}")
+  echo http://$SERVICE_IP:{{ .Values.service.port }}
+{{- else if contains "ClusterIP" .Values.service.type }}
+Forward the service port to access locally:
+  kubectl --namespace {{ .Release.Namespace }} port-forward svc/{{ include "hello-world.fullname" . }} 8080:{{ .Values.service.port }}
+
+Then visit: http://127.0.0.1:8080
+{{- end }}
+
+--------------------------------------------------------------------------------
+  USEFUL COMMANDS
+--------------------------------------------------------------------------------
+
+Check pod status:
+  kubectl get pods --namespace {{ .Release.Namespace }} -l "app.kubernetes.io/name={{ include "hello-world.name" . }},app.kubernetes.io/instance={{ .Release.Name }}"
+
+View logs:
+  kubectl logs --namespace {{ .Release.Namespace }} -l "app.kubernetes.io/name={{ include "hello-world.name" . }},app.kubernetes.io/instance={{ .Release.Name }}" -f
+
+Describe deployment:
+  kubectl describe deployment --namespace {{ .Release.Namespace }} {{ include "hello-world.fullname" . }}
+
+--------------------------------------------------------------------------------
+  CONFIGURATION
+--------------------------------------------------------------------------------
+
+Replicas: {{ .Values.replicaCount }}
+Image: {{ include "hello-world.image" . }}
+Service Type: {{ .Values.service.type }}
+Service Port: {{ .Values.service.port }}
+{{- if .Values.autoscaling.enabled }}
+Autoscaling: Enabled ({{ .Values.autoscaling.minReplicas }}-{{ .Values.autoscaling.maxReplicas }} replicas)
+{{- else }}
+Autoscaling: Disabled
+{{- end }}
+{{- if .Values.podDisruptionBudget.enabled }}
+PDB: Enabled
+{{- end }}
+{{- if .Values.networkPolicy.enabled }}
+Network Policy: Enabled
+{{- end }}
+
+================================================================================

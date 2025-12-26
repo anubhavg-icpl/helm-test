@@ -1,0 +1,70 @@
+# Development values for hello-world Helm chart
+# Usage: helm install hello-world ./hello-world -f examples/values-development.yaml
+
+replicaCount: 1
+
+image:
+  repository: nginx
+  pullPolicy: Always  # Always pull for dev
+  tag: "alpine"
+
+# Minimal resources for development
+resources:
+  limits:
+    cpu: 100m
+    memory: 128Mi
+  requests:
+    cpu: 25m
+    memory: 32Mi
+
+# Disable autoscaling in dev
+autoscaling:
+  enabled: false
+
+# Disable PDB in dev
+podDisruptionBudget:
+  enabled: false
+
+# Soft anti-affinity for dev (allow scheduling on same node)
+podAntiAffinity:
+  enabled: false
+
+# Disable network policy for easier debugging
+networkPolicy:
+  enabled: false
+
+# NodePort for easy access without ingress
+service:
+  type: NodePort
+  port: 80
+  targetPort: 8080
+  nodePort: 30080
+
+# Disable ingress in dev
+ingress:
+  enabled: false
+
+# Faster probes for development
+livenessProbe:
+  httpGet:
+    path: /
+    port: http
+  initialDelaySeconds: 5
+  periodSeconds: 5
+  timeoutSeconds: 2
+  failureThreshold: 3
+
+readinessProbe:
+  httpGet:
+    path: /
+    port: http
+  initialDelaySeconds: 2
+  periodSeconds: 3
+  timeoutSeconds: 2
+  failureThreshold: 3
+
+# Disable startup probe in dev
+startupProbe:
+  enabled: false
+
+terminationGracePeriodSeconds: 10
